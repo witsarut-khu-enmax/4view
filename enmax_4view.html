@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENMAX Solar Multi-Display</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0b0f19;
+      overflow: hidden;
+    }
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;                 /* เส้นแบ่งจอ ไม่กินพื้นที่เหมือน border */
+      width: 100%;
+      height: 100%;
+      background: #1e293b;      /* สีเส้นแบ่ง */
+    }
+    .grid-item {
+      position: relative;
+      overflow: hidden;
+      background: #0b0f19;
+      min-width: 0;
+      min-height: 0;
+    }
+    /* iframe ถูกเรนเดอร์ที่ขนาดจอเต็ม (เช่น 1920x1080) แล้วย่อลงให้พอดีช่อง */
+    .grid-item iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border: none;
+      transform-origin: 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-container">
+    <!-- จอ 1: บนซ้าย -->
+    <div class="grid-item">
+      <iframe src="https://aipm.enmax.co.th/Screens/Display/TVDisplay.phtml?sitename=Rungsiam%20Knitting%20Co.,Ltd"></iframe>
+    </div>
+    <!-- จอ 2: บนขวา -->
+    <div class="grid-item">
+      <iframe src="https://aipm.enmax.co.th/Screens/Display/TVDisplay.phtml?sitename=Rungsiamgarment%20Co.,%20Ltd."></iframe>
+    </div>
+    <!-- จอ 3: ล่างซ้าย -->
+    <div class="grid-item">
+      <iframe src="https://aipm.enmax.co.th/Screens/Display/TVDisplay.phtml?sitename=Kai%20Hsun%20Enterprise%20Co.,%20Ltd.%20(Phase%201)"></iframe>
+    </div>
+    <!-- จอ 4: ล่างขวา -->
+    <div class="grid-item">
+      <iframe src="https://aipm.enmax.co.th/Screens/Display/TVDisplay.phtml?sitename=Kai%20Hsun%20Enterprise%20Co.,%20Ltd.%20(Phase%202)"></iframe>
+    </div>
+  </div>
+
+  <script>
+    // ===== ตั้งค่า =====
+    // ขนาดที่หน้า TVDisplay ถูกออกแบบมา (ปกติ 1920x1080)
+    // ถ้ายังเห็นไม่ครบ ลองเปลี่ยนเป็น 2560x1440 หรือใส่ใน URL เช่น enmax_4view.html?w=2560&h=1440
+    const params = new URLSearchParams(location.search);
+    const BASE_W = parseInt(params.get('w')) || 1920;
+    const BASE_H = parseInt(params.get('h')) || 1080;
+    // "stretch" = ยืดเต็มช่อง เห็นครบ ไม่มีขอบดำ (สัดส่วนเพี้ยนเล็กน้อย) ← ค่าเริ่มต้น
+    // "fit"     = เห็นครบ สัดส่วนถูกต้อง (อาจมีขอบดำ)
+    // "fill"    = เต็มช่อง สัดส่วนถูกต้อง (ขอบบางส่วนถูกตัด)
+    const MODE = params.get('mode') || 'stretch';
+
+    function layout() {
+      document.querySelectorAll('.grid-item').forEach(cell => {
+        const iframe = cell.querySelector('iframe');
+        const cw = cell.clientWidth;
+        const ch = cell.clientHeight;
+        let sx = cw / BASE_W;
+        let sy = ch / BASE_H;
+
+        if (MODE === 'fit')  { sx = sy = Math.min(sx, sy); }
+        if (MODE === 'fill') { sx = sy = Math.max(sx, sy); }
+
+        iframe.style.width = BASE_W + 'px';
+        iframe.style.height = BASE_H + 'px';
+
+        // จัดให้อยู่กึ่งกลางช่อง (โหมด stretch จะได้ 0 เพราะเต็มพอดี)
+        const offsetX = (cw - BASE_W * sx) / 2;
+        const offsetY = (ch - BASE_H * sy) / 2;
+        iframe.style.transform =
+          `translate(${offsetX}px, ${offsetY}px) scale(${sx}, ${sy})`;
+      });
+    }
+
+    window.addEventListener('resize', layout);
+    layout();
+  </script>
+</body>
+</html>
